@@ -8,12 +8,11 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 # ──────────────────────────────────────────────
-# ENV  (local .env OR Streamlit Cloud secrets)
+# ENV
 # ──────────────────────────────────────────────
 load_dotenv()
 
 def get_api_key():
-    # Streamlit Cloud secrets take priority
     try:
         return st.secrets["OPENROUTER_API_KEY"]
     except Exception:
@@ -57,7 +56,6 @@ st.markdown("""
 }
 
 html, body, [class*="css"] { font-family: var(--sans); }
-
 .stApp { background: var(--bg); color: var(--text); }
 .main .block-container { padding-top: 1.5rem; max-width: 1280px; }
 
@@ -168,10 +166,10 @@ html, body, [class*="css"] { font-family: var(--sans); }
     padding: 2px 9px;
     border-radius: 20px;
 }
-.badge-wait   { background:var(--surface2); color:var(--text-muted); }
-.badge-run    { background:var(--blue-dim); color:#60a5fa; }
-.badge-done   { background:var(--green-dim); color:#34d399; }
-.badge-err    { background:var(--red-dim); color:#f87171; }
+.badge-wait { background:var(--surface2); color:var(--text-muted); }
+.badge-run  { background:var(--blue-dim); color:#60a5fa; }
+.badge-done { background:var(--green-dim); color:#34d399; }
+.badge-err  { background:var(--red-dim); color:#f87171; }
 .agent-desc { font-size:.78rem; color:var(--text-muted); padding-left:1.7rem; }
 .agent-time {
     font-family:var(--mono);
@@ -196,34 +194,11 @@ html, body, [class*="css"] { font-family: var(--sans); }
 .log-warn { color: #fbbf24; }
 .log-err  { color: #f87171; }
 
-/* ── Stat tiles ───────────────────────────── */
-.stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:.75rem; margin-bottom:1.25rem; }
-.stat-tile {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1rem 1.1rem;
-}
-.stat-label { font-family:var(--mono); font-size:.65rem; color:var(--text-muted); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.3rem; }
-.stat-val   { font-family:var(--mono); font-size:1.55rem; font-weight:600; color:var(--text); }
-.stat-sub   { font-size:.7rem; color:var(--text-muted); margin-top:.15rem; }
+/* ── Progress bar ─────────────────────────── */
+.prog-wrap { background:var(--surface2); border-radius:20px; height:4px; margin:.5rem 0 1rem; overflow:hidden; }
+.prog-bar  { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--blue),var(--green)); transition:width .4s ease; }
 
-/* ── Analysis card ────────────────────────── */
-.analysis-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 1.25rem;
-}
-.analysis-card-title {
-    font-family: var(--mono);
-    font-size: .7rem;
-    letter-spacing: 2px;
-    color: var(--blue);
-    text-transform: uppercase;
-    margin-bottom: .9rem;
-}
+/* ── Analysis text ────────────────────────── */
 .analysis-text { color:var(--text-soft); font-size:.88rem; line-height:1.8; white-space:pre-wrap; }
 
 /* ── Final output ─────────────────────────── */
@@ -237,8 +212,8 @@ html, body, [class*="css"] { font-family: var(--sans); }
 .fl { font-family:var(--mono); font-size:.65rem; color:#60a5fa; letter-spacing:2px; text-transform:uppercase; margin-bottom:.35rem; margin-top:1.1rem; }
 .fl:first-child { margin-top:0; }
 .fv { color:var(--text-soft); font-size:.88rem; line-height:1.65; margin:0; }
-.insight-item { border-left:2px solid var(--blue); padding-left:.8rem; margin:.4rem 0; font-size:.86rem; color:var(--text-soft); }
-.issue-item   { border-left:2px solid var(--red);  padding-left:.8rem; margin:.4rem 0; font-size:.86rem; color:#fca5a5; }
+.insight-item { border-left:2px solid var(--blue);  padding-left:.8rem; margin:.4rem 0; font-size:.86rem; color:var(--text-soft); }
+.issue-item   { border-left:2px solid var(--red);   padding-left:.8rem; margin:.4rem 0; font-size:.86rem; color:#fca5a5; }
 .rec-item     { border-left:2px solid var(--green); padding-left:.8rem; margin:.4rem 0; font-size:.86rem; color:#86efac; }
 .decision-box {
     background: rgba(59,130,246,.1);
@@ -262,11 +237,7 @@ html, body, [class*="css"] { font-family: var(--sans); }
 .conf-medium { background:#431407; color:#fbbf24; }
 .conf-low    { background:var(--red-dim);   color:#f87171; }
 
-/* ── Progress bar ─────────────────────────── */
-.prog-wrap { background:var(--surface2); border-radius:20px; height:4px; margin:.5rem 0 1rem; overflow:hidden; }
-.prog-bar  { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--blue),var(--green)); transition:width .4s ease; }
-
-/* ── Streamlit widget overrides ───────────── */
+/* ── Streamlit overrides ──────────────────── */
 .stTextArea textarea {
     background: var(--surface) !important;
     border: 1px solid var(--border2) !important;
@@ -296,9 +267,20 @@ html, body, [class*="css"] { font-family: var(--sans); }
     box-shadow: 0 4px 24px rgba(37,99,235,.4) !important;
     transform: translateY(-1px) !important;
 }
-[data-testid="stSidebar"] { background: #090d18 !important; border-right: 1px solid var(--border); }
-div[data-testid="stExpander"] { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
-.stFileUploader { background: var(--surface) !important; border: 1px dashed var(--border2) !important; border-radius: 10px !important; }
+[data-testid="stSidebar"] {
+    background: #090d18 !important;
+    border-right: 1px solid var(--border);
+}
+div[data-testid="stExpander"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.stFileUploader {
+    background: var(--surface) !important;
+    border: 1px dashed var(--border2) !important;
+    border-radius: 10px !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -306,25 +288,23 @@ div[data-testid="stExpander"] { background: var(--surface); border: 1px solid va
 # CONSTANTS
 # ──────────────────────────────────────────────
 MODELS = [
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "mistralai/mistral-7b-instruct:free",
-    "google/gemma-3-12b-it:free",
-    "deepseek/deepseek-r1:free",
-    "qwen/qwen2.5-72b-instruct:free",
+    "openrouter/free",                                      # auto-picks best available free model
+    "meta-llama/llama-4-maverick:free",
+    "meta-llama/llama-4-scout:free",
+    "mistralai/mistral-small-3.1-24b-instruct:free",
+    "deepseek/deepseek-chat-v3-0324:free",
+    "google/gemini-2.5-pro-exp-03-25:free",
+    "arcee-ai/trinity-large-preview:free",
 ]
 
-MAX_RETRIES   = 2          # retries per model before moving on
-RETRY_DELAY   = 1.5        # seconds between retries (exponential x2)
-MAX_ROWS_SEND = 200        # max rows passed to LLM context
+MAX_RETRIES  = 2
+RETRY_DELAY  = 1.5
+MAX_ROWS_LLM = 200
 
 # ──────────────────────────────────────────────
-# LLM CALLER  —  retries + full fallback chain
+# LLM CALLER
 # ──────────────────────────────────────────────
-def call_llm(prompt: str, system: str = "", max_tokens: int = 2000) -> tuple[str, str, list]:
-    """
-    Returns (response_text, model_used, error_log).
-    Tries each model up to MAX_RETRIES times with exponential backoff.
-    """
+def call_llm(prompt: str, system: str = "", max_tokens: int = 2000) -> tuple:
     api_key = get_api_key()
     if not api_key:
         return "", "none", ["No API key found"]
@@ -350,19 +330,24 @@ def call_llm(prompt: str, system: str = "", max_tokens: int = 2000) -> tuple[str
                 text = resp.choices[0].message.content or ""
                 if text.strip():
                     return text, model, error_log
-                # Empty response — retry
                 error_log.append(f"{model} attempt {attempt}: empty response")
 
             except Exception as e:
                 err = str(e)
                 error_log.append(f"{model} attempt {attempt}: {err[:120]}")
-                # Only retry on rate-limit / server errors
+
+                # Hard errors — skip model immediately
+                if any(code in err for code in ["404", "400"]):
+                    break
+
+                # Soft errors — retry with backoff
                 if any(code in err for code in ["429", "500", "502", "503", "rate"]):
                     if attempt < MAX_RETRIES:
                         time.sleep(delay)
                         delay *= 2
                     continue
-                # Hard error (auth, bad request) — skip model entirely
+
+                # Unknown error — skip model
                 break
 
     return "", "none", error_log
@@ -375,28 +360,23 @@ class DataAgent:
     def run(self, df: pd.DataFrame, task: str) -> dict:
         t0 = time.time()
         try:
-            original_rows = len(df)
-
-            # Validation
             if df.empty:
                 return self._err("Uploaded CSV is empty.", t0)
             if len(df.columns) < 2:
                 return self._err("CSV needs at least 2 columns.", t0)
 
-            # Clean
+            original_rows = len(df)
             cleaned = df.dropna()
             if cleaned.empty:
-                cleaned = df.fillna(0)   # fallback: fill nulls with 0
+                cleaned = df.fillna(0)
 
             dropped = original_rows - len(cleaned)
-
             num_cols  = cleaned.select_dtypes(include="number").columns.tolist()
             text_cols = cleaned.select_dtypes(exclude="number").columns.tolist()
 
             if not num_cols:
-                return self._err("No numeric columns found. The Data Agent needs numbers to analyze.", t0)
+                return self._err("No numeric columns found. Please upload a CSV with numeric data.", t0)
 
-            # Per-column stats
             stats = {}
             for col in num_cols:
                 s = cleaned[col]
@@ -409,20 +389,15 @@ class DataAgent:
                     "std":    round(float(s.std()), 2),
                 }
 
-            # Categorical breakdowns (top 5 per text col)
             breakdowns = {}
-            for col in text_cols[:3]:   # limit to first 3 text cols
+            for col in text_cols[:3]:
                 vc = cleaned[col].value_counts().head(5)
                 breakdowns[col] = vc.to_dict()
 
-            # Correlations (if multiple numeric cols)
             correlations = {}
             if len(num_cols) >= 2:
                 corr_df = cleaned[num_cols].corr().round(3)
                 correlations = corr_df.to_dict()
-
-            # Send a sample to LLM (cap rows to save tokens)
-            sample = cleaned.head(MAX_ROWS_SEND).to_dict(orient="records")
 
             return {
                 "status": "success",
@@ -436,8 +411,8 @@ class DataAgent:
                 "statistics": stats,
                 "category_breakdowns": breakdowns,
                 "correlations": correlations,
-                "data_sample": sample,
                 "elapsed": round(time.time() - t0, 2),
+                "_cleaned_df": cleaned,
             }
 
         except Exception:
@@ -453,18 +428,17 @@ class DataAgent:
 # ──────────────────────────────────────────────
 class ReasoningAgent:
     SYSTEM = """You are a senior data analyst and business strategist with 15 years of experience.
-Your job is to analyze data summaries and produce clear, specific, actionable insights.
+Analyze data summaries and produce clear, specific, actionable insights.
 - Always reference actual numbers and column names from the data
 - Be concise but thorough
 - Identify what is working, what is not, and what should change
-- Do NOT use vague language like "seems" or "might" — be definitive"""
+- Do NOT use vague language — be definitive"""
 
     def run(self, data: dict, task: str) -> dict:
         t0 = time.time()
 
-        # Build a focused summary to avoid token bloat
         summary = {
-            "task": data["task"],
+            "task": task,
             "rows_analyzed": data["cleaned_rows"],
             "columns": data["columns"],
             "statistics": data["statistics"],
@@ -478,12 +452,12 @@ TASK: {task}
 DATA SUMMARY:
 {json.dumps(summary, indent=2)}
 
-Provide your analysis in these exact sections:
+Provide analysis in these exact sections:
 ## 1. Performance Overview
 ## 2. Key Trends & Patterns
 ## 3. Issues & Risks
 ## 4. Opportunities
-## 5. Recommendations (be specific — list at least 3)
+## 5. Recommendations (at least 3 specific actions)
 """
         text, model, errors = call_llm(prompt, system=self.SYSTEM, max_tokens=2500)
 
@@ -504,7 +478,6 @@ Provide your analysis in these exact sections:
 
     @staticmethod
     def _top_correlations(corr: dict, threshold=0.5) -> list:
-        """Extract strong correlations to highlight."""
         seen, result = set(), []
         for col_a, others in corr.items():
             for col_b, val in others.items():
@@ -526,7 +499,7 @@ Convert analysis into clean JSON only.
 RULES:
 - Return ONLY raw JSON — no markdown, no backticks, no explanation, no preamble
 - Every field must have a value — never leave anything null or empty
-- key_insights, issues_identified, recommendations must each be a list of strings"""
+- key_insights, issues_identified, recommendations must be lists of strings"""
 
     def run(self, reasoning: str, task: str) -> dict:
         t0 = time.time()
@@ -543,7 +516,7 @@ Return ONLY this exact JSON (no markdown, no backticks):
   "key_insights": ["insight with specific number/fact", "insight 2", "insight 3"],
   "issues_identified": ["specific issue 1", "specific issue 2"],
   "recommendations": ["specific action 1", "specific action 2", "specific action 3"],
-  "final_decision": "one clear, decisive action to take immediately",
+  "final_decision": "one clear decisive action to take immediately",
   "confidence_level": "High"
 }}"""
 
@@ -556,15 +529,14 @@ Return ONLY this exact JSON (no markdown, no backticks):
                 "elapsed": round(time.time() - t0, 2)
             }
 
-        parsed, parse_err = self._parse(text)
+        parsed, err = self._parse(text)
         if parsed is None:
-            # Fallback: try to extract JSON from messy output
-            parsed, parse_err = self._extract_json(text)
+            parsed, err = self._extract_json(text)
 
         if parsed is None:
             return {
                 "status": "error",
-                "error": f"JSON parse failed: {parse_err}",
+                "error": f"JSON parse failed: {err}",
                 "raw": text,
                 "elapsed": round(time.time() - t0, 2)
             }
@@ -586,10 +558,8 @@ Return ONLY this exact JSON (no markdown, no backticks):
 
     @staticmethod
     def _extract_json(text: str):
-        """Strip markdown fences and try again."""
         try:
             cleaned = text.strip()
-            # Remove ```json ... ``` or ``` ... ```
             if "```" in cleaned:
                 parts = cleaned.split("```")
                 for p in parts:
@@ -598,7 +568,6 @@ Return ONLY this exact JSON (no markdown, no backticks):
                         p = p[4:].strip()
                     if p.startswith("{"):
                         return json.loads(p), None
-            # Try finding JSON object manually
             start = cleaned.find("{")
             end   = cleaned.rfind("}") + 1
             if start != -1 and end > start:
@@ -609,19 +578,15 @@ Return ONLY this exact JSON (no markdown, no backticks):
 
 
 # ──────────────────────────────────────────────
-# AI GATEWAY (ORCHESTRATOR)
+# AI GATEWAY — ORCHESTRATOR
 # ──────────────────────────────────────────────
 def ai_gateway(task: str, df: pd.DataFrame, cb: dict) -> dict:
-    """
-    Orchestrates the 3 agents sequentially.
-    cb = callbacks dict with keys: set_agent_status, log
-    """
     result = {
-        "data":      None,
+        "data":    None,
         "reasoning": None,
-        "output":    None,
-        "logs":      [],
-        "success":   False,
+        "output":  None,
+        "logs":    [],
+        "success": False,
     }
 
     def log(msg, kind="info"):
@@ -631,7 +596,7 @@ def ai_gateway(task: str, df: pd.DataFrame, cb: dict) -> dict:
     def set_status(agent_id, status, elapsed=None):
         cb.get("set_agent_status", lambda a, s, e: None)(agent_id, status, elapsed)
 
-    # ── Agent 1 ──────────────────────────────
+    # ── Agent 1 ──
     set_status(1, "running")
     log("Data Agent started — loading and cleaning CSV...")
 
@@ -644,12 +609,15 @@ def ai_gateway(task: str, df: pd.DataFrame, cb: dict) -> dict:
         return result
 
     set_status(1, "done", data_result["elapsed"])
-    log(f"Data Agent done — {data_result['cleaned_rows']} rows × {len(data_result['columns'])} cols "
-        f"| dropped {data_result['dropped_rows']} null rows "
-        f"| {len(data_result['numeric_columns'])} numeric cols "
-        f"({data_result['elapsed']}s)", "ok")
+    log(
+        f"Data Agent done — {data_result['cleaned_rows']} rows × "
+        f"{len(data_result['columns'])} cols | "
+        f"dropped {data_result['dropped_rows']} null rows | "
+        f"{len(data_result['numeric_columns'])} numeric cols "
+        f"({data_result['elapsed']}s)", "ok"
+    )
 
-    # ── Agent 2 ──────────────────────────────
+    # ── Agent 2 ──
     set_status(2, "running")
     log("Reasoning Agent started — sending to LLM for analysis...")
 
@@ -666,9 +634,12 @@ def ai_gateway(task: str, df: pd.DataFrame, cb: dict) -> dict:
             log(f"  ↳ fallback: {e}", "warn")
 
     set_status(2, "done", reasoning_result["elapsed"])
-    log(f"Reasoning Agent done — analysis via [{reasoning_result['model']}] ({reasoning_result['elapsed']}s)", "ok")
+    log(
+        f"Reasoning Agent done — via [{reasoning_result['model']}] "
+        f"({reasoning_result['elapsed']}s)", "ok"
+    )
 
-    # ── Agent 3 ──────────────────────────────
+    # ── Agent 3 ──
     set_status(3, "running")
     log("Output Agent started — structuring final JSON...")
 
@@ -681,10 +652,15 @@ def ai_gateway(task: str, df: pd.DataFrame, cb: dict) -> dict:
         return result
 
     set_status(3, "done", output_result["elapsed"])
-    log(f"Output Agent done — structured output ready ({output_result['elapsed']}s)", "ok")
+    log(
+        f"Output Agent done — via [{output_result['model']}] "
+        f"({output_result['elapsed']}s)", "ok"
+    )
 
     total = round(
-        data_result["elapsed"] + reasoning_result["elapsed"] + output_result["elapsed"], 2
+        data_result["elapsed"] +
+        reasoning_result["elapsed"] +
+        output_result["elapsed"], 2
     )
     log(f"All agents completed — total time: {total}s", "ok")
     result["success"] = True
@@ -696,15 +672,16 @@ def ai_gateway(task: str, df: pd.DataFrame, cb: dict) -> dict:
 # ──────────────────────────────────────────────
 def agent_card_html(icon, name, desc, status="wait", elapsed=None):
     badge_map = {
-        "wait":    ("badge-wait",  "Waiting"),
-        "running": ("badge-run",   "Running…"),
-        "done":    ("badge-done",  "✓ Done"),
-        "error":   ("badge-err",   "✗ Error"),
+        "wait":    ("badge-wait", "Waiting"),
+        "running": ("badge-run",  "Running…"),
+        "done":    ("badge-done", "✓ Done"),
+        "error":   ("badge-err",  "✗ Error"),
     }
     badge_cls, badge_txt = badge_map.get(status, badge_map["wait"])
     elapsed_html = f'<div class="agent-time">⏱ {elapsed}s</div>' if elapsed else ""
+    card_cls = status if status != "wait" else ""
     return f"""
-<div class="agent-card {status if status != 'wait' else ''}">
+<div class="agent-card {card_cls}">
   <div class="agent-row">
     <span class="agent-icon">{icon}</span>
     <span class="agent-name">{name}</span>
@@ -717,9 +694,9 @@ def agent_card_html(icon, name, desc, status="wait", elapsed=None):
 
 def render_logs(logs):
     cls_map = {"ok": "log-ok", "info": "log-info", "warn": "log-warn", "err": "log-err"}
-    prefix  = {"ok": "✔", "info": "›", "warn": "⚠", "err": "✖"}
+    pre_map = {"ok": "✔", "info": "›", "warn": "⚠", "err": "✖"}
     lines = "".join(
-        f'<div class="{cls_map.get(k,"log-info")}">{prefix.get(k,"›")} {m}</div>'
+        f'<div class="{cls_map.get(k, "log-info")}">{pre_map.get(k, "›")} {m}</div>'
         for k, m in logs
     )
     return f'<div class="logbox">{lines}</div>'
@@ -735,43 +712,42 @@ def progress_bar(pct):
 api_key = get_api_key()
 
 with st.sidebar:
-    st.markdown("### ⚡ Multi-Agent System")
+    st.markdown("### ⚡ Multi-Agent AI System")
     st.markdown("---")
-    st.markdown("""
-<div style="font-family:'IBM Plex Mono',monospace;font-size:.75rem;color:#64748b;line-height:2">
-User Request<br>
-&nbsp;&nbsp;&nbsp;&nbsp;│<br>
-┌───▼──────┐<br>
-│ Gateway  │<br>
-└───┬──────┘<br>
-&nbsp;&nbsp;&nbsp;&nbsp;│<br>
-┌───▼──────────┐<br>
-│ Data Agent   │ CSV<br>
-└───┬──────────┘<br>
-&nbsp;&nbsp;&nbsp;&nbsp;│<br>
-┌───▼──────────┐<br>
-│ Reasoning    │ LLM<br>
-└───┬──────────┘<br>
-&nbsp;&nbsp;&nbsp;&nbsp;│<br>
-┌───▼──────────┐<br>
-│ Output Agent │ JSON<br>
-└──────────────┘<br>
-</div>
-""", unsafe_allow_html=True)
+
+    st.markdown("**About**")
+    st.markdown(
+        '<p style="font-size:.83rem;color:#94a3b8;line-height:1.7">'
+        "Upload any CSV and describe your task. Three AI agents work "
+        "sequentially — Data → Reasoning → Output — to deliver "
+        "structured, actionable insights."
+        "</p>",
+        unsafe_allow_html=True
+    )
 
     st.markdown("---")
     st.markdown("**Model Fallback Chain**")
     for i, m in enumerate(MODELS, 1):
-        name = m.split("/")[1].split(":")[0]
-        st.markdown(f"`{i}.` {name}")
+        name = m.split("/")[-1].split(":")[0] if "/" in m else m
+        st.markdown(
+            f'<p style="font-family:\'IBM Plex Mono\',monospace;font-size:.75rem;'
+            f'color:#64748b;margin:.15rem 0">`{i}.` {name}</p>',
+            unsafe_allow_html=True
+        )
 
     st.markdown("---")
     if api_key:
         st.success("✅ API Key loaded")
     else:
-        st.error("❌ No API Key")
+        st.error("❌ No API Key found")
+        st.markdown(
+            '<p style="font-size:.8rem;color:#94a3b8">'
+            "Add in Streamlit Cloud → Settings → Secrets:"
+            "</p>",
+            unsafe_allow_html=True
+        )
         st.code('OPENROUTER_API_KEY = "sk-or-..."', language="toml")
-        st.caption("Add this in Streamlit Cloud → Settings → Secrets")
+
 
 # ──────────────────────────────────────────────
 # HERO
@@ -852,9 +828,9 @@ with col_agents:
     agent_states = {1: ("wait", None), 2: ("wait", None), 3: ("wait", None)}
 
     def render_agents():
-        ph1.markdown(agent_card_html("🗄️", "Data Agent",      "Load · validate · clean · summarize CSV",           *agent_states[1]), unsafe_allow_html=True)
-        ph2.markdown(agent_card_html("🧠", "Reasoning Agent", "LLM analysis — trends, risks, opportunities",       *agent_states[2]), unsafe_allow_html=True)
-        ph3.markdown(agent_card_html("📦", "Output Agent",    "Format structured JSON with insights & decisions",  *agent_states[3]), unsafe_allow_html=True)
+        ph1.markdown(agent_card_html("🗄️", "Data Agent",      "Load · validate · clean · summarize CSV",          *agent_states[1]), unsafe_allow_html=True)
+        ph2.markdown(agent_card_html("🧠", "Reasoning Agent", "LLM analysis — trends, risks, opportunities",      *agent_states[2]), unsafe_allow_html=True)
+        ph3.markdown(agent_card_html("📦", "Output Agent",    "Format structured JSON with insights & decisions", *agent_states[3]), unsafe_allow_html=True)
 
     render_agents()
 
@@ -862,7 +838,6 @@ with col_agents:
 # RUN PIPELINE
 # ──────────────────────────────────────────────
 if run:
-    # Guards
     if not api_key:
         st.error("❌ OpenRouter API key not found. Add it in Streamlit Cloud → Settings → Secrets.")
         st.stop()
@@ -880,8 +855,7 @@ if run:
         st.error(f"Failed to read CSV: {e}")
         st.stop()
 
-    # Live log placeholder
-    log_ph = st.empty()
+    log_ph    = st.empty()
     live_logs = []
 
     def set_status(agent_id, status, elapsed=None):
@@ -896,7 +870,6 @@ if run:
         log_ph.markdown(render_logs(live_logs), unsafe_allow_html=True)
 
     callbacks = {"set_agent_status": set_status, "log": on_log}
-
     prog_ph.markdown(progress_bar(5), unsafe_allow_html=True)
 
     with st.spinner(""):
@@ -904,31 +877,30 @@ if run:
 
     prog_ph.markdown(progress_bar(100 if result["success"] else 50), unsafe_allow_html=True)
 
-    # ── Results ───────────────────────────────
     if not result["success"]:
         st.error("Pipeline did not complete. Check the logs above for details.")
 
-    # Data Agent output
+    # ── Data Agent output ─────────────────────
     data = result.get("data")
     if data and data["status"] == "success":
         st.markdown('<div class="sec-label" style="margin-top:2rem">🗄️ Data Agent Output</div>', unsafe_allow_html=True)
 
-        stats = data["statistics"]
+        stats       = data["statistics"]
         primary_col = data["numeric_columns"][0] if data["numeric_columns"] else None
-        ps = stats.get(primary_col, {}) if primary_col else {}
+        ps          = stats.get(primary_col, {}) if primary_col else {}
 
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Rows Cleaned",   data["cleaned_rows"])
-        c2.metric("Columns",        len(data["columns"]))
-        c3.metric("Dropped Rows",   data["dropped_rows"])
-        c4.metric("Numeric Cols",   len(data["numeric_columns"]))
+        c1.metric("Rows Cleaned",  data["cleaned_rows"])
+        c2.metric("Columns",       len(data["columns"]))
+        c3.metric("Dropped Rows",  data["dropped_rows"])
+        c4.metric("Numeric Cols",  len(data["numeric_columns"]))
 
         if ps:
             c1b, c2b, c3b, c4b = st.columns(4)
-            c1b.metric(f"{primary_col} — Sum",    f"{ps.get('sum','—'):,}")
-            c2b.metric(f"{primary_col} — Mean",   f"{ps.get('mean','—'):,}")
-            c3b.metric(f"{primary_col} — Max",    f"{ps.get('max','—'):,}")
-            c4b.metric(f"{primary_col} — Std Dev",f"{ps.get('std','—'):,}")
+            c1b.metric(f"{primary_col} Sum",     f"{ps.get('sum', '—'):,}")
+            c2b.metric(f"{primary_col} Mean",    f"{ps.get('mean', '—'):,}")
+            c3b.metric(f"{primary_col} Max",     f"{ps.get('max', '—'):,}")
+            c4b.metric(f"{primary_col} Std Dev", f"{ps.get('std', '—'):,}")
 
         col_s, col_b = st.columns(2)
         with col_s:
@@ -939,36 +911,41 @@ if run:
                 with st.expander("🏷️ Category Breakdowns"):
                     st.json(data["category_breakdowns"])
 
-    # Reasoning Agent output
+    # ── Reasoning Agent output ────────────────
     reasoning = result.get("reasoning")
     if reasoning and reasoning["status"] == "success":
         st.markdown('<div class="sec-label" style="margin-top:1.5rem">🧠 Reasoning Agent Output</div>', unsafe_allow_html=True)
-        with st.expander(f"View full analysis  ·  model: `{reasoning['model']}`  ·  {reasoning['elapsed']}s", expanded=True):
-            st.markdown(f'<div class="analysis-text">{reasoning["analysis"]}</div>', unsafe_allow_html=True)
+        with st.expander(
+            f"View full analysis  ·  model: `{reasoning['model']}`  ·  {reasoning['elapsed']}s",
+            expanded=True
+        ):
+            st.markdown(
+                f'<div class="analysis-text">{reasoning["analysis"]}</div>',
+                unsafe_allow_html=True
+            )
 
-    # Final structured output
+    # ── Final structured output ───────────────
     output = result.get("output")
     if output and output["status"] == "success":
         parsed = output["output"]
         st.markdown('<div class="sec-label" style="margin-top:1.5rem">📦 Final Structured Output</div>', unsafe_allow_html=True)
 
-        # Render nicely
         html = '<div class="final-wrap">'
 
         if "task_summary" in parsed:
             html += f'<div class="fl">Task Summary</div><p class="fv">{parsed["task_summary"]}</p>'
 
-        if "key_insights" in parsed and parsed["key_insights"]:
+        if parsed.get("key_insights"):
             html += '<div class="fl">Key Insights</div>'
             for item in parsed["key_insights"]:
                 html += f'<div class="insight-item">💡 {item}</div>'
 
-        if "issues_identified" in parsed and parsed["issues_identified"]:
+        if parsed.get("issues_identified"):
             html += '<div class="fl">Issues Identified</div>'
             for item in parsed["issues_identified"]:
                 html += f'<div class="issue-item">⚠ {item}</div>'
 
-        if "recommendations" in parsed and parsed["recommendations"]:
+        if parsed.get("recommendations"):
             html += '<div class="fl">Recommendations</div>'
             for item in parsed["recommendations"]:
                 html += f'<div class="rec-item">✅ {item}</div>'
@@ -977,14 +954,13 @@ if run:
             html += f'<div class="fl">Final Decision</div><div class="decision-box">🎯 {parsed["final_decision"]}</div>'
 
         if "confidence_level" in parsed:
-            c = parsed["confidence_level"]
+            c   = parsed["confidence_level"]
             cls = {"High": "conf-high", "Medium": "conf-medium", "Low": "conf-low"}.get(c, "conf-medium")
             html += f'<div class="fl">Confidence</div><span class="conf-badge {cls}">{c}</span>'
 
         html += '</div>'
         st.markdown(html, unsafe_allow_html=True)
 
-        # Download button
         json_bytes = json.dumps(parsed, indent=2).encode()
         st.download_button(
             "⬇ Download JSON Output",
